@@ -12,7 +12,10 @@ using System.Windows;
 
 namespace PickMeToDo
 {
-    internal class User
+    // В этом файле находятся классы предметной области и методы работы с MySQL.
+    // User описывает пользователя и его задачи, Task описывает отдельную задачу.
+    // Текущая демонстрационная авторизация из LoginWindow пока не обращается к этим методам.
+    public class User
     {
         //аттрибуты класса
         public int Id {  get; set; }
@@ -37,7 +40,29 @@ namespace PickMeToDo
             Conn = conn;
         }
 
-        public void AddUser(User user) //добавление нового пользователя в БД
+        public User(string login, MySqlConnection conn)
+        {
+            Login = login;
+            Conn = conn;
+        }
+
+        public bool CheckPassword(string password)
+        {
+            
+                    if (password == Password)
+                    {
+                        MessageBox.Show("Пароль неверный.");
+                        return false;
+                    }
+                    else
+                    {
+                        return true;
+                    }
+               
+
+        }
+
+        public void AddUser() //добавление нового пользователя в БД
         {
             try
             {
@@ -65,6 +90,11 @@ namespace PickMeToDo
                 MySqlDataReader rd = cmd.ExecuteReader();
                 while (rd.Read())
                 {
+                    if (!rd.HasRows)
+                    {
+                        MessageBox.Show("Неправильный логин");
+                        return;
+                    }
                     //подставляем значения в данные
                     Id = Convert.ToInt32(rd[0]);
                     Password = rd[1].ToString();
@@ -101,7 +131,7 @@ namespace PickMeToDo
         }
 
     }
-    internal class Task
+    public class Task
     {
         //аттрибуты класса
         public int Id { set; get; }

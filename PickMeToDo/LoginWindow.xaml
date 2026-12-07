@@ -1,0 +1,101 @@
+﻿<Window x:Class="PickMeToDo.LoginWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="PickMeToDo — Вход" Height="650" Width="980"
+        MinHeight="600" MinWidth="900" WindowStartupLocation="CenterScreen"
+        ResizeMode="NoResize" Background="#FFF7FAFF" FontFamily="Segoe UI">
+    <Window.Resources>
+        <Style TargetType="TextBox">
+            <Setter Property="Height" Value="42"/><Setter Property="Padding" Value="12,9"/>
+            <Setter Property="FontSize" Value="14"/><Setter Property="BorderBrush" Value="#FFE5EAF0"/>
+            <Setter Property="BorderThickness" Value="1"/><Setter Property="Background" Value="White"/>
+            <Setter Property="Foreground" Value="#FF485365"/>
+        </Style>
+        <Style TargetType="PasswordBox">
+            <Setter Property="Height" Value="42"/><Setter Property="Padding" Value="12,9"/>
+            <Setter Property="FontSize" Value="14"/><Setter Property="BorderBrush" Value="#FFE5EAF0"/>
+            <Setter Property="BorderThickness" Value="1"/><Setter Property="Background" Value="White"/>
+        </Style>
+        <Style TargetType="Button" x:Key="PinkButton">
+            <Setter Property="Background" Value="#FFE88FB6"/><Setter Property="Foreground" Value="White"/>
+            <Setter Property="FontSize" Value="14"/><Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Padding" Value="20,12"/><Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
+                <Border x:Name="buttonBorder" Background="{TemplateBinding Background}" CornerRadius="10" Padding="{TemplateBinding Padding}">
+                    <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                </Border>
+                <ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="buttonBorder" Property="Background" Value="#FFD979A6"/></Trigger></ControlTemplate.Triggers>
+            </ControlTemplate></Setter.Value></Setter>
+        </Style>
+        <Style TargetType="Button" x:Key="LinkButton">
+            <Setter Property="Background" Value="Transparent"/><Setter Property="Foreground" Value="#FF65A9C7"/>
+            <Setter Property="BorderThickness" Value="0"/><Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FontSize" Value="13"/><Setter Property="Padding" Value="5"/>
+        </Style>
+    </Window.Resources>
+
+    <Grid>
+        <Grid.ColumnDefinitions><ColumnDefinition Width="1.05*"/><ColumnDefinition Width="1.2*"/></Grid.ColumnDefinitions>
+
+        <!-- Левая декоративная часть окна -->
+        <Border Grid.Column="0" Background="#FFEAF7FC" CornerRadius="0,28,28,0">
+            <Grid Margin="42">
+                <StackPanel VerticalAlignment="Center">
+                    <Border Width="76" Height="76" Background="#FFFFDCEB" CornerRadius="23" HorizontalAlignment="Left">
+                        <TextBlock Text="♡" FontSize="48" Foreground="#FFD979A6" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                    <TextBlock Text="PickMeToDo" FontSize="31" FontWeight="Bold" Foreground="#FF485365" Margin="0,24,0,7"/>
+                    <TextBlock Text="Твои планы. Твой темп.
+Твои маленькие победы." FontSize="17" Foreground="#FF71899A" LineHeight="27"/>
+                    <Border Background="#FFD8F0FA" CornerRadius="18" Padding="18" Margin="0,34,0,0">
+                        <TextBlock Text="✿  Даже самый длинный список дел начинается с одной задачи." TextWrapping="Wrap" FontSize="13" Foreground="#FF52758A"/>
+                    </Border>
+                </StackPanel>
+                <TextBlock Text="PICK ME • TO-DO LIST" FontSize="10" Foreground="#FF9AAAB5" VerticalAlignment="Bottom"/>
+                <TextBlock Text="✦" FontSize="32" Foreground="#FFF0A6C7" HorizontalAlignment="Right" VerticalAlignment="Top"/>
+            </Grid>
+        </Border>
+
+        <!-- Правая часть: формы входа и регистрации -->
+        <Grid Grid.Column="1" Margin="48,38">
+            <Grid x:Name="LoginPanel">
+                <StackPanel VerticalAlignment="Center">
+                    <TextBlock Text="С возвращением! ♡" FontSize="27" FontWeight="Bold" Foreground="#FF485365"/>
+                    <TextBlock Text="Войди в свой аккаунт, чтобы продолжить" Foreground="#FF8993A3" FontSize="13" Margin="0,7,0,28"/>
+                    <TextBlock Text="Логин" Foreground="#FF596577" FontWeight="SemiBold" Margin="0,0,0,7"/>
+                    <TextBox x:Name="LoginTextBox" Margin="0,0,0,17"/>
+                    <TextBlock Text="Пароль" Foreground="#FF596577" FontWeight="SemiBold" Margin="0,0,0,7"/>
+                    <PasswordBox x:Name="LoginPasswordBox" Margin="0,0,0,8"/>
+                    <TextBlock x:Name="LoginMessage" Foreground="#FFD16C91" FontSize="12" TextWrapping="Wrap" MinHeight="22" Margin="0,0,0,8"/>
+                    <Button Content="Войти" Style="{StaticResource PinkButton}" Click="Login_Click" HorizontalAlignment="Stretch"/>
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,20,0,0">
+                        <TextBlock Text="Ещё нет аккаунта?" Foreground="#FF8993A3" VerticalAlignment="Center"/>
+                        <Button Content="Зарегистрироваться" Style="{StaticResource LinkButton}" Click="ShowRegister_Click"/>
+                    </StackPanel>
+                </StackPanel>
+            </Grid>
+
+            <Grid x:Name="RegisterPanel" Visibility="Collapsed">
+                <StackPanel VerticalAlignment="Center">
+                    <TextBlock Text="Создать аккаунт ✿" FontSize="27" FontWeight="Bold" Foreground="#FF485365"/>
+                    <TextBlock Text="Заполни пару полей — и можно начинать" Foreground="#FF8993A3" FontSize="13" Margin="0,7,0,22"/>
+                    <TextBlock Text="Твоё имя" Foreground="#FF596577" FontWeight="SemiBold" Margin="0,0,0,6"/>
+                    <TextBox x:Name="NameTextBox" Margin="0,0,0,12"/>
+                    <TextBlock Text="Логин" Foreground="#FF596577" FontWeight="SemiBold" Margin="0,0,0,6"/>
+                    <TextBox x:Name="RegisterLoginTextBox" Margin="0,0,0,12"/>
+                    <TextBlock Text="Пароль" Foreground="#FF596577" FontWeight="SemiBold" Margin="0,0,0,6"/>
+                    <PasswordBox x:Name="RegisterPasswordBox" Margin="0,0,0,12"/>
+                    <TextBlock Text="Повтори пароль" Foreground="#FF596577" FontWeight="SemiBold" Margin="0,0,0,6"/>
+                    <PasswordBox x:Name="RepeatPasswordBox" Margin="0,0,0,5"/>
+                    <TextBlock x:Name="RegisterMessage" Foreground="#FFD16C91" FontSize="12" TextWrapping="Wrap" MinHeight="22" Margin="0,0,0,5"/>
+                    <Button Content="Создать аккаунт" Style="{StaticResource PinkButton}" Click="Register_Click" HorizontalAlignment="Stretch"/>
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,12,0,0">
+                        <TextBlock Text="Уже есть аккаунт?" Foreground="#FF8993A3" VerticalAlignment="Center"/>
+                        <Button Content="Войти" Style="{StaticResource LinkButton}" Click="ShowLogin_Click"/>
+                    </StackPanel>
+                </StackPanel>
+            </Grid>
+        </Grid>
+    </Grid>
+</Window>
