@@ -19,18 +19,18 @@ namespace PickMeToDo
     {
         //аттрибуты класса
         public int Id {  get; set; }
-        string Login { get; set; }
-        string Password { get; set; }
-        string Name {  get; set; }
-        int Role {  get; set; }
+        public string Login { get; set; }
+        public string Password { get; set; }
+        public string Name {  get; set; }
+        public int Role {  get; set; }
         
-        List<Task> Tasks { get; set; } //лист с задачами
+        public List<Task> Tasks { get; set; } //лист с задачами
 
-        MySqlConnection Conn { get; set; } //связь с БД
+        public MySqlConnection Conn { get; set; } //связь с БД
 
         //конструктор класса - один пустой, другой с автоматическим заполнением переменных
 
-        public User() { }
+        public User() { Tasks = new List<Task>(); }
         public User(string login, string password, string name, int role, MySqlConnection conn) 
         {   
             Login = login;
@@ -38,18 +38,20 @@ namespace PickMeToDo
             Name = name;
             Role = role;
             Conn = conn;
+            Tasks = new List<Task>();
         }
 
         public User(string login, MySqlConnection conn)
         {
             Login = login;
             Conn = conn;
+            Tasks = new List<Task>();
         }
 
         public bool CheckPassword(string password)
         {
             
-                    if (password == Password)
+                    if (!(password == Password))
                     {
                         MessageBox.Show("Пароль неверный.");
                         return false;
@@ -85,7 +87,7 @@ namespace PickMeToDo
             try
             {
                 Conn.Open();
-                string command = $"select iduser, password, name, role from user where login like {Login};";
+                string command = $"select iduser, password, name, role from user where login like '{Login}';";
                 MySqlCommand cmd = new MySqlCommand(command, Conn);
                 MySqlDataReader rd = cmd.ExecuteReader();
                 while (rd.Read())
@@ -135,11 +137,11 @@ namespace PickMeToDo
     {
         //аттрибуты класса
         public int Id { set; get; }
-        string Name { set; get; }
-        string Text { set; get; }
-        int Status { set; get; }
-        int Category { set; get; }
-        int UserId { set; get; }
+        public string Name { set; get; }
+        public string Text { set; get; }
+        public int Status { set; get; }
+        public int Category { set; get; }
+        public int UserId { set; get; }
 
         MySqlConnection Conn { get; set; } //связь с БД
 
@@ -153,8 +155,8 @@ namespace PickMeToDo
             Name = name;
             Text = text;
             Status = status;
-            Category = category;
             Conn = conn;
+            Category = category;
             UserId = userId;
         }
 
@@ -194,7 +196,7 @@ namespace PickMeToDo
             try
             {
                 Conn.Open();
-                string command = $"delete task where idtask like {Id}";
+                string command = $"delete from task where idtask = {Id}";
                 MySqlCommand cmd = new MySqlCommand(command, Conn);
                 cmd.ExecuteNonQuery();
             }
@@ -205,9 +207,9 @@ namespace PickMeToDo
             }
         }
 
-        public void CompleteTask()
+        public void CompleteTask(bool Checked)
         {
-            Status = 2;
+            Status = Convert.ToInt32(Checked);
             try
             {
                 Conn.Open();
@@ -220,6 +222,47 @@ namespace PickMeToDo
             {
                 Conn.Close();
             }
+        }
+
+        //метод чтобы взять id категории
+
+        public void GetIdCategory(string name)
+        {
+            try
+            {
+                Conn.Open();
+                string command = $"select idcategory from category where category_name = '{name}';";
+                MySqlCommand cmd = new MySqlCommand(command, Conn);
+                MySqlDataReader rd = cmd.ExecuteReader();
+                while (rd.Read())
+                {
+                    Category = Convert.ToInt32(rd[0]);
+                    return;
+                }
+            }
+            catch (MySqlException ex) { MessageBox.Show("Ошибка - " + ex.ToString()); }
+            finally { Conn.Close(); }
+            
+        }
+
+        public string GetNameCategory()
+        {
+            try
+            {
+                Conn.Open();
+                string command = $"select category_name from category where idcategory = '{Category}';";
+                MySqlCommand cmd = new MySqlCommand(command, Conn);
+                MySqlDataReader rd = cmd.ExecuteReader();
+                while (rd.Read())
+                {
+                    
+                    return rd[0].ToString();
+                }
+            }
+            catch (MySqlException ex) { MessageBox.Show("Ошибка - " + ex.ToString()); }
+            finally { Conn.Close(); }
+            return "";
+
         }
     }
 }

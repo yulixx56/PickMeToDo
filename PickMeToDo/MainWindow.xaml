@@ -1,11 +1,11 @@
 ﻿<Window x:Class="PickMeToDo.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="PickMeToDo" Height="720" Width="1120"
+        Title="Пикми тудушка" Height="720" Width="1120"
         MinHeight="620" MinWidth="940"
         WindowStartupLocation="CenterScreen"
         Background="#FFF7FAFF" FontFamily="Segoe UI"
-        WindowStyle="SingleBorderWindow">
+        WindowStyle="SingleBorderWindow" Loaded="Window_Loaded">
     <Window.Resources>
         <SolidColorBrush x:Key="Pink" Color="#FFF2A6C7"/>
         <SolidColorBrush x:Key="PinkDark" Color="#FFD96F9F"/>
@@ -104,7 +104,7 @@
             <Grid Grid.Row="0" Margin="0,0,0,23">
                 <StackPanel>
                     <TextBlock x:Name="DateText" Text="ПОНЕДЕЛЬНИК, 7 ДЕКАБРЯ" Foreground="#FF8993A3" FontSize="11" FontWeight="SemiBold"/>
-                    <TextBlock Text="Привет! ♡" FontSize="29" FontWeight="Bold" Foreground="#FF485365" Margin="0,5,0,0"/>
+                    <TextBlock Name="HelloText" Text="Привет! ♡" FontSize="29" FontWeight="Bold" Foreground="#FF485365" Margin="0,5,0,0"/>
                     <TextBlock Text="Давай сделаем сегодняшний день чуточку продуктивнее." Foreground="#FF8993A3" FontSize="13" Margin="0,3,0,0"/>
                 </StackPanel>
                 <Border HorizontalAlignment="Right" VerticalAlignment="Top" Background="#FFFFE7F0" CornerRadius="12" Padding="13,9">
@@ -141,7 +141,7 @@
                             <TextBox x:Name="SearchBox" Grid.Column="0" Margin="0,0,10,0" VerticalContentAlignment="Center" ToolTip="Поиск задачи" TextChanged="SearchBox_TextChanged"/>
                             <ComboBox x:Name="CategoryFilter" Grid.Column="1" SelectionChanged="CategoryFilter_SelectionChanged" SelectedIndex="0">
                                 <ComboBoxItem Content="Все категории"/>
-                                <ComboBoxItem Content="Учёба"/>
+                                <ComboBoxItem Content="Учеба"/>
                                 <ComboBoxItem Content="Работа"/>
                                 <ComboBoxItem Content="Личное"/>
                             </ComboBox>

@@ -20,8 +20,9 @@ namespace PickMeToDo
             user = new User();
 
             // Показываем окно авторизации в модальном режиме.
-            LoginWindow loginWindow = new LoginWindow(user);
+            LoginWindow loginWindow = new LoginWindow(ref user);
             bool? loginResult = loginWindow.ShowDialog();
+            user = loginWindow.user;
 
             // Если пользователь вошёл, создаём главное окно приложения.
             if (loginResult == true)

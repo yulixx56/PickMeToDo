@@ -15,7 +15,7 @@ namespace PickMeToDo
     {
         // Временное хранилище пользователей: логин -> пароль и имя.
         // Здесь не используется база данных, поскольку по условию достаточно показать авторизацию.
-        User user;
+        public User user;
         MySqlConnection conn;
 
         string myConnectionString = "server=127.0.0.1;port=3306;uid=root;pwd=BkmzNjg;database=todo";
@@ -24,7 +24,7 @@ namespace PickMeToDo
         // Имя пользователя, которое можно показать в главном окне после входа.
         public string AuthorizedUserName { get; private set; }
 
-        public LoginWindow(User user)
+        public LoginWindow(ref User user)
         {
             InitializeComponent();
 
@@ -53,6 +53,7 @@ namespace PickMeToDo
             if (user.CheckPassword(password))
             {
                 user.LoadTasks();
+                
                 DialogResult = true; // Сигнализируем App.xaml.cs, что авторизация прошла успешно.
             }
             else

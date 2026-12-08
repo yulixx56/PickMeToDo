@@ -1,4 +1,6 @@
-﻿using System;
+﻿using MySql.Data;
+using MySql.Data.MySqlClient;
+using System;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Linq;
@@ -36,6 +38,8 @@ namespace PickMeToDo
 
         User current_user; //текущий пользователь
 
+
+
         // Подготавливаем окно: задаём текущую дату, источник данных списка и счётчики.
         public MainWindow(User user)
         {
@@ -44,6 +48,19 @@ namespace PickMeToDo
             TasksList.ItemsSource = _tasks;
             UpdateCounters();
             current_user = user;
+            HelloText.Text = $"Привет, {current_user.Name}! ♡";
+        }
+
+        private void AddTaskToUI(string title, string desc, string cat, bool is_done) //добавление таска
+        {
+            _tasks.Add(new TaskView
+            {
+                Title = title,
+                Description = desc,
+                Category = cat,
+                IsDone = is_done
+            });
+            
         }
 
         // Открываем форму создания задачи и добавляем результат в коллекцию.
@@ -53,13 +70,12 @@ namespace PickMeToDo
             dialog.Owner = this;
             if (dialog.ShowDialog() == true)
             {
-                _tasks.Add(new TaskView
-                {
-                    Title = dialog.TaskTitle,
-                    Description = dialog.TaskDescription,
-                    Category = dialog.TaskCategory,
-                    IsDone = false
-                });
+                AddTaskToUI(dialog.TaskTitle, dialog.TaskDescription, dialog.TaskCategory, false);
+                //добавляем таск в БД
+                Task task = new Task(dialog.TaskTitle, dialog.TaskDescription, Convert.ToInt32(false), 0, current_user.Conn, current_user.Id);
+                task.GetIdCategory(dialog.TaskCategory);
+                task.AddToDB();
+                current_user.LoadTasks();
                 ApplyFilters();
                 UpdateCounters();
             }
@@ -75,10 +91,28 @@ namespace PickMeToDo
             dialog.Owner = this;
             if (dialog.ShowDialog() == true)
             {
+
+                //меняем таск в БД
+                foreach (Task t in current_user.Tasks)
+                {
+                    if (t.Name == task.Title)
+                    {
+                        t.Name = dialog.TaskTitle;
+                        t.Text = dialog.TaskDescription;
+                        t.GetIdCategory(dialog.TaskCategory);
+
+                        t.ChangeTask();
+                    }
+                }
+
+
                 task.Title = dialog.TaskTitle;
                 task.Description = dialog.TaskDescription;
                 task.Category = dialog.TaskCategory;
                 ApplyFilters();
+
+                
+
             }
         }
 
@@ -90,15 +124,37 @@ namespace PickMeToDo
             if (MessageBox.Show("Удалить задачу «" + task.Title + "»?", "PickMeToDo",
                 MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes)
             {
+                //удаляем таск в БД
+                foreach (Task t in current_user.Tasks)
+                {
+                    if (t.Name == task.Title)
+                    {
+                        t.DeleteTask();
+                    }
+                }
+
                 _tasks.Remove(task);
                 UpdateCounters();
+                TasksList.UpdateLayout();
+               
             }
         }
 
         // Обновляем статистику, когда пользователь отмечает задачу выполненной или активной.
         private void TaskDone_Changed(object sender, RoutedEventArgs e)
         {
+            var task = (sender as FrameworkElement).DataContext as TaskView;
+            if (task == null) return;
+            //меняем таск в БД
+            foreach (Task t in current_user.Tasks)
+            {
+                if (t.Name == task.Title)
+                {
+                    t.CompleteTask(task.IsDone);
+                }
+            }
             UpdateCounters();
+  
         }
 
         private void SearchBox_TextChanged(object sender, TextChangedEventArgs e)
@@ -167,6 +223,23 @@ namespace PickMeToDo
             SectionTitle.Text = "Выполненные задачи";
             ApplyFilters();
         }
+
+        private void Window_Loaded(object sender, RoutedEventArgs e)
+        {
+            //если наш чел админ то он админ
+            if (current_user.Role == 2)
+            {
+                HelloText.Text = "Это туду для администратора";
+            }
+            //загружаем в интерфейс задачи из БД
+
+            foreach(Task task in current_user.Tasks)
+            {
+                AddTaskToUI(task.Name, task.Text, task.GetNameCategory(), Convert.ToBoolean(task.Status));
+            }
+            ApplyFilters();
+            UpdateCounters();
+        }
     }
 
     // Простое отдельное окно добавления/редактирования задачи.
@@ -217,9 +290,10 @@ namespace PickMeToDo
 
             panel.Children.Add(new TextBlock { Text = "Категория", Margin = new Thickness(0, 0, 0, 5) });
             _categoryBox = new ComboBox { Margin = new Thickness(0, 0, 0, 22) };
-            _categoryBox.Items.Add(new ComboBoxItem { Content = "Учёба" });
+            _categoryBox.Items.Add(new ComboBoxItem { Content = "Учеба" });
             _categoryBox.Items.Add(new ComboBoxItem { Content = "Работа" });
             _categoryBox.Items.Add(new ComboBoxItem { Content = "Личное" });
+            _categoryBox.Items.Add(new ComboBoxItem { Content = "Хобби" });
             foreach (ComboBoxItem item in _categoryBox.Items)
                 if (item.Content.ToString() == category) _categoryBox.SelectedItem = item;
             if (_categoryBox.SelectedIndex < 0) _categoryBox.SelectedIndex = 0;
