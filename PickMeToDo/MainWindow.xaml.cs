@@ -34,6 +34,7 @@ namespace PickMeToDo
         private ObservableCollection<TaskView> _tasks = new ObservableCollection<TaskView>();
         private string _currentFilter = "Все";
 
+        // Подготавливаем окно: задаём текущую дату, источник данных списка и счётчики.
         public MainWindow()
         {
             InitializeComponent();
@@ -42,6 +43,7 @@ namespace PickMeToDo
             UpdateCounters();
         }
 
+        // Открываем форму создания задачи и добавляем результат в коллекцию.
         private void AddTask_Click(object sender, RoutedEventArgs e)
         {
             var dialog = new TaskDialog();
@@ -60,6 +62,7 @@ namespace PickMeToDo
             }
         }
 
+        // Получаем выбранную задачу и передаём её данные в форму редактирования.
         private void EditTask_Click(object sender, RoutedEventArgs e)
         {
             var task = (sender as FrameworkElement).DataContext as TaskView;
@@ -76,6 +79,7 @@ namespace PickMeToDo
             }
         }
 
+        // Удаляем задачу из отображаемой коллекции после подтверждения пользователя.
         private void DeleteTask_Click(object sender, RoutedEventArgs e)
         {
             var task = (sender as FrameworkElement).DataContext as TaskView;
@@ -88,6 +92,7 @@ namespace PickMeToDo
             }
         }
 
+        // Обновляем статистику, когда пользователь отмечает задачу выполненной или активной.
         private void TaskDone_Changed(object sender, RoutedEventArgs e)
         {
             UpdateCounters();
@@ -104,6 +109,7 @@ namespace PickMeToDo
                 ApplyFilters();
         }
 
+        // Фильтруем задачи одновременно по поисковой строке, категории и выбранному разделу.
         private void ApplyFilters()
         {
             if (TasksList == null) return;
@@ -125,6 +131,7 @@ namespace PickMeToDo
             TasksList.ItemsSource = filtered;
         }
 
+        // Пересчитываем количество всех, активных и выполненных задач.
         private void UpdateCounters()
         {
             if (TotalCount == null) return;
